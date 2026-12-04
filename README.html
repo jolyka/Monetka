@@ -1,59 +1,49 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Monetka — инструкция по запуску</title>
-<style>body{font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:850px;margin:32px auto;padding:32px 40px;background:white;border-radius:14px;box-shadow:0 4px 24px #19273b12}h1,h2{line-height:1.25}h2{margin-top:2em;border-bottom:1px solid #e3e8ef;padding-bottom:.35em}a{color:#1254aa}pre{background:#172033;color:#f2f5fa;padding:16px;border-radius:8px;overflow:auto;line-height:1.45}code{font-family:ui-monospace,Consolas,monospace}p code,li code{background:#eef1f6;padding:2px 5px;border-radius:4px}li{margin:.4em 0}@media(max-width:600px){main{margin:0;padding:20px;border-radius:0}body{background:white}}</style></head><body><main>
-<h1>Запуск Monetka на HandyHost</h1>
-<p>Инструкция для <strong>нового пустого сайта</strong> и компьютера с Windows. На хостинге понадобится только менеджер файлов, SSH не нужен.</p>
-<h2>1. Создайте хостинг</h2>
+<style>body{font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fa;margin:0}main{max-width:850px;margin:32px auto;padding:32px 40px;background:white;border-radius:14px;box-shadow:0 4px 24px #19273b12}h1,h2{line-height:1.25}h2{margin-top:2em;border-bottom:1px solid #e3e8ef;padding-bottom:.35em}a{color:#1254aa}pre{background:#172033;color:#f2f5fa;padding:16px;border-radius:8px;overflow:auto;line-height:1.45}code{font-family:ui-monospace,Consolas,monospace}p code,li code{background:#eef1f6;padding:2px 5px;border-radius:4px}li{margin:.4em 0}blockquote{margin:1em 0;padding:.1em 1em;border-left:3px solid #1254aa;background:#f4f6fa}@media(max-width:600px){main{margin:0;padding:20px;border-radius:0}body{background:white}}</style></head><body><main>
+<h1>Monetka на HandyHost: сборка прямо на хостинге</h1>
+<p>Инструкция для <strong>новой установки</strong>. На компьютере нужен только ZIP-архив проекта; PHP, Composer и Node.js запускаются на хостинге. Laravel Herd не требуется.</p>
+<h2>1. Проверьте хостинг</h2>
+<p>В ISPmanager включите для домена PHP <strong>8.4.1 или новее</strong>. Напишите в поддержку HandyHost:</p>
+<blockquote><p>Здравствуйте! Для Laravel-проекта включите SSH (Shell-клиент) и проверьте, доступны ли в консоли PHP 8.4.1+ с <code>pdo_sqlite</code> и <code>sqlite3</code>, Composer 2, Node.js 22.13+ и npm. Нужна сборка проекта прямо на хостинге. Также направьте тестовый домен на папку <code>public</code> проекта <code>monetka</code> и разрешите запись в <code>storage</code>, <code>bootstrap/cache</code> и <code>database</code>.</p></blockquote>
+<p>В панели <strong>«Инструменты» → «Shell-клиент»</strong> проверьте:</p>
+<pre><code>php -v
+composer --version
+node -v
+npm -v
+php -m | grep -Ei &#x27;pdo_sqlite|sqlite3&#x27;</code></pre>
+<p>Должны быть видны оба расширения SQLite. Версия PHP в консоли должна подходить проекту, даже если для сайта в панели уже выбрана правильная версия. Если Shell-клиента нет или отсутствует Node.js, попросите поддержку включить их. Без SSH и Node.js собрать <code>public/build</code> на этом хостинге не получится. <a href="https://handyhost.ru/help/hosting/kak-vklyuchit-ssh-na-xostinge.html">Как включить SSH на HandyHost</a>.</p>
+<h2>2. Загрузите исходники</h2>
 <ol>
-<li>Откройте <a href="https://handyhost.ru/hosting/cms/laravel.html">HandyHost для Laravel</a> и нажмите <strong>«Попробовать»</strong>.</li>
-<li>Выберите <strong>Москва</strong>, <strong>тестовый домен</strong>, <strong>без автоустановки CMS</strong> и <strong>«Тестировать без оплаты»</strong>. Укажите имя и почту.</li>
-<li>Войдите в панель хостинга ISPmanager по данным из письма HandyHost.</li>
-<li>Запишите свой тестовый адрес вида <code>u123456.test-handyhost.ru</code>.</li>
+<li>В менеджере файлов создайте папку <code>monetka</code> <strong>вне публичной папки сайта</strong>.</li>
+<li>Заархивируйте <strong>содержимое</strong> папки проекта и загрузите ZIP в <code>monetka</code>. В архиве должны быть <code>artisan</code>, <code>composer.json</code>, <code>composer.lock</code>, <code>package.json</code>, <code>package-lock.json</code>, <code>resources</code>, <code>public</code> и остальные исходники. Не добавляйте <code>.git</code>, <code>.env</code>, <code>vendor</code>, <code>node_modules</code>, <code>public/build</code> и <code>public/hot</code>.</li>
+<li>Распакуйте архив. Проверьте, что <code>artisan</code> лежит сразу в <code>monetka</code>, а не во вложенной папке. Удалите загруженный ZIP.</li>
+<li>Публичной папкой домена должна быть <strong>только</strong> <code>monetka/public</code>; путь к <code>monetka</code> сообщите поддержке из менеджера файлов.</li>
 </ol>
-<p>Бесплатен только тестовый период. Его срок и условия подтверждения телефона проверьте при регистрации.</p>
-<h2>2. Подготовьте проект на компьютере</h2>
-<ol>
-<li>Установите <a href="https://herd.laravel.com/windows">Laravel Herd</a> и <a href="https://nodejs.org/en/download">Node.js LTS</a>. В Herd выберите PHP <strong>8.4.1 или новее</strong>.</li>
-<li>Перезагрузите компьютер.</li>
-<li>Откройте папку Monetka и дважды нажмите <strong><code>prepare-handyhost.bat</code></strong>.</li>
-<li>Дождитесь сообщения <strong><code>Done. Follow README.html to upload the project.</code></strong></li>
-</ol>
-<p>Если появилась ошибка, пришлите её скриншот. Скрипт остановится, если найдёт существующие <code>.env</code> или базу данных, чтобы сохранить их.</p>
-<h2>3. Загрузите проект</h2>
-<ol>
-<li>В панели HandyHost откройте <strong>«Менеджер файлов»</strong>.</li>
-<li>Создайте в домашней папке аккаунта папку <code>monetka</code> <strong>вне публичной папки сайта</strong>. Если не знаете где, спросите поддержку.</li>
-<li>На компьютере откройте папку проекта и включите показ скрытых элементов в проводнике: <strong>«Вид» → «Показать» → «Скрытые элементы»</strong>.</li>
-<li>Создайте ZIP-архив содержимого папки проекта. Включите в него <code>.env</code>, <code>vendor</code>, <code>public/build</code>, <code>database/database.sqlite</code>, <code>storage</code>, <code>bootstrap/cache</code>, <code>artisan</code> и остальные файлы проекта. <strong>Не включайте</strong> папки <code>node_modules</code>, <code>.git</code> и файл <code>public/hot</code>.</li>
-<li>Загрузите ZIP в папку <code>monetka</code> кнопкой <strong>«Закачать»</strong> или <strong>«Загрузить»</strong> и распакуйте.</li>
-<li>Проверьте, что <code>artisan</code>, <code>.env</code>, <code>vendor</code> и <code>public</code> лежат сразу внутри <code>monetka</code>, без лишней вложенной папки. Затем удалите ZIP с хостинга: он содержит секретный ключ.</li>
-</ol>
-<h2>4. Настройте сайт</h2>
-<ol>
-<li>В панели откройте <strong>«WWW» → «WWW-домены»</strong> и выберите для тестового домена <strong>PHP 8.4</strong>.</li>
-<li>Напишите в чат поддержки:</li>
-<p>&gt; Здравствуйте! Направьте мой тестовый домен на папку <code>public</code> проекта Monetka, который я загрузил в домашнюю папку. Файлы не удаляйте. Проверьте PHP 8.4.1 или новее, расширения <code>pdo_sqlite</code> и <code>sqlite3</code>, права записи в <code>storage</code>, <code>bootstrap/cache</code>, <code>database</code>.</p>
-<p>Укажите им полный путь к папке <code>monetka</code> из менеджера файлов. <strong>Не открывайте всю папку проекта для посетителей</strong>: публичной должна быть только <code>monetka/public</code>.</p>
-<li>В менеджере файлов откройте <code>monetka/.env</code> и измените строки, подставив свой тестовый адрес:</li>
-<pre><code>   APP_ENV=production
-   APP_DEBUG=false
-   APP_URL=http://u123456.test-handyhost.ru</code></pre>
-<li>Сохраните файл. <code>APP_KEY</code> и <code>DB_CONNECTION=sqlite</code> не меняйте.</li>
-<li>Откройте свой адрес с <code>http://</code> и зарегистрируйтесь. Для теста используйте вымышленные данные и новый пароль: HTTP не шифрует данные.</li>
-</ol>
-<h2>5. Включите ИИ-помощника</h2>
-<ol>
-<li>Создайте API-ключ у своего AI-провайдера. По умолчанию проект настроен на OpenRouter.</li>
-<li>В менеджере файлов откройте <code>monetka/.env</code> и найдите строку <code>AI_API_KEY=</code>. Вставьте ключ после знака <code>=</code>:</li>
-<pre><code>   AI_API_KEY=ваш_ключ</code></pre>
-<li>Сохраните файл и откройте помощника на сайте. Не отправляйте ключ в чат и не вводите его на странице сайта по HTTP.</li>
-</ol>
-<p>Нужны доступ хостинга к API и доступная модель; работу HandyHost с провайдером мы не проверяли. Голосовой ввод требует отдельной настройки Whisper и ffmpeg.</p>
-<h2>Если не работает</h2>
+<h2>3. Соберите и запустите</h2>
+<p>Откройте Shell-клиент, перейдите в папку проекта (<code>cd</code> с полным путём к <code>monetka</code> из менеджера файлов) и выполните команды <strong>по порядку</strong>:</p>
+<pre><code>composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+cp .env.example .env</code></pre>
+<p>В менеджере файлов откройте <code>monetka/.env</code> и измените три строки, подставив свой адрес:</p>
+<pre><code>APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://ваш-домен</code></pre>
+<p>Если для тестового домена HTTPS ещё не включён, временно укажите <code>http://ваш-домен</code>. Затем вернитесь в Shell-клиент:</p>
+<pre><code>touch database/database.sqlite
+php artisan key:generate
+php artisan migrate --force
+npm ci
+npm run build</code></pre>
+<p>Дождитесь завершения каждой команды без ошибки. Проверьте, что появилась папка <code>public/build</code>, откройте сайт и зарегистрируйтесь. На HTTP используйте только вымышленные тестовые данные: соединение не шифруется.</p>
+<p><strong>Повторное обновление:</strong> сохраните <code>.env</code>, <code>database/database.sqlite</code> и пользовательские файлы в <code>storage/app</code>. После загрузки новых исходников выполните <code>composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction</code>, <code>php artisan migrate --force</code>, <code>npm ci</code> и <code>npm run build</code>. Не повторяйте <code>key:generate</code>: новый ключ сделает недоступными данные, зашифрованные старым.</p>
+<h2>ИИ-помощник</h2>
+<p>В <code>monetka/.env</code> укажите <code>AI_API_KEY=ваш_ключ</code>. По умолчанию используется OpenRouter. Не отправляйте ключ в чат и не вводите его на странице сайта. Для работы нужны доступ хостинга к API и доступная модель; это на HandyHost не проверено. Голосовой ввод требует отдельной настройки Whisper и ffmpeg.</p>
+<h2>Если возникла ошибка</h2>
 <ul>
-<li><strong>Ошибка 500:</strong> откройте <code>monetka/storage/logs/laravel.log</code> в менеджере файлов и пришлите текст ошибки без паролей и ключей.</li>
-<li><strong>Нет оформления:</strong> проверьте, что подготовка на компьютере завершилась сообщением <code>Done</code> и папка <code>public/build</code> загружена.</li>
-<li><strong>Подготовка не запускается:</strong> пришлите скриншот окна скрипта. Не удаляйте <code>.env</code> или базу, если в них есть нужные данные.</li>
-<li><strong>Заканчивается тест:</strong> сохраните в безопасном месте копии <code>.env</code>, <code>database/database.sqlite</code> и нужных файлов <code>storage/app</code>. Перед копированием базы остановите запись в приложение.</li>
+<li><strong><code>php</code>, <code>composer</code>, <code>node</code> или <code>npm</code> не найден:</strong> покажите поддержке вывод проверочных команд из шага 1. Для сборки на хостинге все четыре инструмента нужны в Shell-клиенте.</li>
+<li><strong>Ошибка Composer о версии PHP или расширении:</strong> PHP в консоли отличается от выбранного для домена либо отсутствует нужное расширение. Уточните у поддержки путь к подходящему PHP CLI.</li>
+<li><strong>Ошибка 500:</strong> проверьте <code>monetka/storage/logs/laravel.log</code>, наличие <code>.env</code> и права записи в <code>storage</code>, <code>bootstrap/cache</code>, <code>database</code>. Не публикуйте ключи и пароли из лога.</li>
+<li><strong>Нет оформления:</strong> проверьте успешное завершение <code>npm run build</code>, наличие <code>public/build</code> и отсутствие <code>public/hot</code>.</li>
+<li><strong>Заканчивается тестовый период:</strong> сохраните копии <code>.env</code>, <code>database/database.sqlite</code> и нужных файлов <code>storage/app</code>. Перед копированием базы остановите запись в приложение.</li>
 </ul>
 </main></body></html>
