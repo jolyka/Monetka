@@ -139,3 +139,18 @@ php artisan migrate --force
 - [Как выбрать версию PHP](https://help.sweb.ru/kak-izmenit6-versiyu-php-na-hostinge_138.html)
 - [Как создать базу MySQL](https://help.sweb.ru/kak-sozdat6-bazu-dannyh_963.html)
 - [Почему Laravel использует ссылку `public_html`](https://help.sweb.ru/kak-smenit6-nazvanie-publichnoj-direktorii-sajta-%28public_html%29_1257.html)
+
+## Вариант без SSH: готовый архив
+
+На GitHub настроена сборка **Hosting build**. После её успешного завершения откройте вкладку **Actions → Hosting build → последний успешный запуск → Artifacts → monetka-hosting**. Для скачивания артефакта может понадобиться вход в GitHub. Распакуйте скачанный архив: внутри находится `monetka-hosting.zip` для загрузки через файловый менеджер хостинга.
+
+1. Загрузите и распакуйте `monetka-hosting.zip` в папку вне публичного каталога. В архиве уже есть PHP-зависимости, собранный интерфейс и новая пустая база SQLite. Это архив **для первой установки**: не заменяйте им базу работающего сайта.
+2. Скопируйте `.env.example` в `.env` через файловый менеджер. Укажите `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` с адресом сайта и `AI_API_KEY`, если нужен ИИ.
+3. Создайте уникальный ключ: откройте PowerShell на компьютере, вставьте команду ниже и нажмите Enter. Скопируйте получившуюся строку целиком в `.env` после `APP_KEY=`. Не отправляйте ключ другим людям и не меняйте его после начала работы сайта.
+
+   ```powershell
+   $bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); 'base64:' + [Convert]::ToBase64String($bytes)
+   ```
+4. Установите для сайта PHP 8.4.1 или новее с расширением `pdo_sqlite`. Направьте домен в папку `public`; папки `database`, `storage` и `bootstrap/cache` должны быть доступны PHP для записи. Доступность SQLite и настройку корневой папки проверьте у хостинга.
+
+Этот вариант не требует SSH или установки программ на компьютере, но работает только если хостинг поддерживает указанные PHP и SQLite. Не выкладывайте `.env` и базу в публичную папку сайта. Для обновлений с миграциями понадобится отдельная процедура: заменять существующую базу пустой из архива нельзя.
