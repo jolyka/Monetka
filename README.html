@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Запуск Monetka без SSH</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:820px;margin:2em auto;padding:0 20px;color:#1a2535}h2{margin-top:2em}li{margin:.5em 0}code{background:#eef1f4;padding:2px 4px}pre{background:#eef1f4;padding:1em;overflow:auto}a{color:#1454a0}</style></head><body>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Запуск Monetka без SSH</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:820px;margin:2em auto;padding:0 20px;color:#1a2535}h2{margin-top:2em}li{margin:.5em 0}code{background:#eef1f4;padding:2px 4px}pre{background:#eef1f4;padding:1em;overflow:auto}a{color:#1454a0}img{max-width:100%;height:auto;display:block;margin:1em 0;border-radius:6px}</style></head><body>
 <h1>Запуск Monetka без SSH</h1>
 <p>Инструкция для <strong>нового пустого сайта</strong>. Готовая сборка находится в ветке <code>deploy</code>: в ней уже есть библиотеки, интерфейс и пустая база. На компьютере ничего устанавливать не нужно.</p>
 <h2>1. Скачайте сборку</h2>
@@ -13,13 +13,20 @@
 <li>Откройте панель хостинга и войдите в <strong>менеджер файлов</strong>.</li>
 <li>Откройте папку <strong><code>public_html</code></strong>, загрузите туда скачанный ZIP и распакуйте его через менеджер файлов.</li>
 <li>Если после распаковки появилась папка <code>Monetka-deploy</code>, откройте её и переместите её содержимое прямо в <code>public_html</code>. Внутри <code>public_html</code> должны находиться <code>.env</code>, <code>artisan</code>, <code>vendor</code>, <code>public</code> и папка <code>database</code> с файлом <code>database.sqlite</code>. Если <code>.env</code> не видно, включите показ скрытых файлов.</li>
-<li>Удалите загруженный ZIP с хостинга после распаковки.</li>
+<li>Удалите загруженный ZIP с хостинга после распаковки.<img src="readme-images/public-html.jpg" alt="Файлы проекта в папке public_html"></li>
 </ol>
 <h2>3. Настройте сайт</h2>
 <ol>
-<li>Выберите для сайта <strong>PHP 8.4.1 или новее</strong> с расширением <strong>PDO SQLite</strong>.</li>
+<li>В панели SpaceWeb откройте <strong>Хостинг → Сайты</strong>.
+<img src="readme-images/sites-menu.jpg" alt="Раздел Сайты">
+У своего сайта нажмите <strong>Настройки</strong>.
+<img src="readme-images/site-settings.jpg" alt="Настройки сайта">
+В строке <strong>Backend</strong> нажмите <strong>Изменить</strong>.
+<img src="readme-images/backend-settings.jpg" alt="Изменение Backend">
+Выберите <strong>Apache 2.4</strong> и <strong>PHP 8.4.1 или новее</strong>, затем нажмите <strong>Сохранить</strong>. Также необходимо расширение <strong>PDO SQLite</strong>.
+<img src="readme-images/php-version.jpg" alt="Выбор версии PHP"></li>
 <li>В сборке есть файл <code>public_html/.htaccess</code>: он направляет запросы в папку <code>public</code>. Оставьте его на месте. Проверьте снаружи, что адреса <code>/.env</code> и <code>/database/database.sqlite</code> не открываются; если открываются, обратитесь в поддержку и не используйте сайт до исправления.</li>
-<li>В менеджере файлов откройте файл <code>public_html/.env</code>. Найдите строку <code>APP_URL</code> и замените адрес на свой:</li>
+<li>В менеджере файлов откройте файл <code>public_html/.env</code>. Найдите строку <code>APP_URL</code> и замените адрес на свой:<img src="readme-images/env-file.jpg" alt="Файл .env в менеджере файлов"></li>
 </ol>
 <pre><code>
 APP_URL=http://ваш-домен
